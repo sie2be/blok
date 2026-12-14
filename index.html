@@ -60,8 +60,9 @@ code{background:var(--panel);padding:2px 6px;border-radius:6px;overflow-wrap:any
 @media(prefers-reduced-motion:no-preference){.flip{animation:f .25s ease}@keyframes f{from{opacity:0;transform:translateY(6px)}}}
 </style>
 <script>window.onerror=function(m,s,l){var d=document.createElement("pre");d.style.cssText="position:fixed;top:0;left:0;right:0;z-index:99;background:#e0301e;color:#fff;padding:12px;font:13px monospace;white-space:pre-wrap";d.textContent="Fout: "+m+" (regel "+l+")";document.documentElement.appendChild(d)}</script>
+<script>function dlog(t,bad){var d=document.getElementById("diag");if(!d)return;d.textContent+=" | "+t;if(bad)d.style.background="#e0301e"}window.addEventListener("error",function(e){dlog("FOUT: "+e.message+" r"+e.lineno,1)});window.addEventListener("unhandledrejection",function(e){dlog("FOUT (promise): "+(e.reason&&e.reason.message||e.reason),1)})</script>
 </head>
-<body>
+<body><div id="diag" style="position:fixed;top:0;left:0;right:0;z-index:99;background:#000;color:#3f3;font:13px/1.4 monospace;padding:8px;white-space:pre-wrap">DIAG v4: HTML geladen</div>
 <main id="app"><header class="top band"><div class="wrap"><h1>Blok landmeter</h1><p>Leerstof laden…</p></div></header><div class="staff"></div></main>
 <nav class="tabs" aria-label="Hoofdmenu">
 <a href="#home" data-v="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/></svg>Vakken</a>
@@ -209,8 +210,8 @@ function route(){if(!D)return;window.scrollTo(0,0);const h=location.hash.slice(1
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();const h='#'+g.dataset.go;if(location.hash===h)route();else location.hash=h}});
 addEventListener('hashchange',route);
 
-loadLocal();
-Promise.resolve(JSON.parse(document.getElementById('vragen').textContent)).then(j=>{D=j;route();connect()}).catch(()=>{app.innerHTML=head('<h1>Blok landmeter</h1>','<p>De vragen konden niet geladen worden. Herlaad de pagina.</p>')});
+dlog("script start");loadLocal();
+Promise.resolve(JSON.parse(document.getElementById('vragen').textContent)).then(j=>{dlog("data: "+j.cards.length);D=j;route();var r=app.getBoundingClientRect();dlog("scherm: "+app.innerHTML.length+" tekens, h="+Math.round(r.height)+", vw="+innerWidth+", bg="+getComputedStyle(document.body).backgroundColor+", ink="+getComputedStyle(document.body).color);connect()}).catch(e=>{dlog("FOUT: "+e,1);app.innerHTML=head('<h1>Blok landmeter</h1>','<p>De vragen konden niet geladen worden. Herlaad de pagina.</p>')});
 }
 </script>
 </body>
